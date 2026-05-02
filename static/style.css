@@ -1,0 +1,58 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&display=swap');
+
+body {
+    margin: 0;
+    padding: 0;
+    text-align: center;
+    background-color: #000; /* Solid Black Background */
+    color: #e6c669; /* Golden text */
+}
+
+.welcome-screen {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    padding: 20px;
+}
+
+.welcome-prefix {
+    font-family: 'Playfair Display', serif;
+    font-size: 28px;
+    margin: 0 0 20px 0;
+}
+
+/* This makes sure your logo image looks great on all screens */
+.main-logo-img {
+    max-width: 100%;
+    width: 350px; /* Adjust this number if you want the logo bigger or smaller */
+    height: auto;
+    margin-bottom: 40px;
+}
+
+.welcome-btn {
+    background-color: #d4af37; 
+    color: #000;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 15px 35px;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background-color 0.3s ease;
+}
+
+.welcome-btn:hover {
+    background-color: #fceea7;
+}
+
+/* --- Keep the Menu CSS below for your other pages --- */
+.container {
+    max-width: 1000px;
+    margin: 20px auto;
+    background-color: white;
+    color: black; /* Revert text to black for the menu pages */
+    padding: 20px;
+    border-radius: 10px;
+}

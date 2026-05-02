@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Menu - V.N.A Savji</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;600;700&display=swap');
+
+        html { scroll-behavior: smooth; scroll-padding-top: 140px; }
+        
+        body {
+            background-color: #0a0a0a; color: #fff; font-family: 'Montserrat', sans-serif; margin: 0; padding: 0;
+        }
+
+        /* --- Zomato Style Top Bar --- */
+        .top-header {
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 15px 20px; background-color: #0a0a0a; position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid #222;
+        }
+        .brand-name { font-family: 'Playfair Display', serif; color: #e6c669; font-size: 24px; margin: 0; }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        
+        .profile-icon {
+            background-color: #111; border: 1px solid #d4af37; color: #e6c669;
+            width: 35px; height: 35px; border-radius: 50%; display: flex;
+            justify-content: center; align-items: center; font-size: 18px;
+            cursor: pointer; transition: 0.3s;
+        }
+
+        #google_translate_element select {
+            background-color: #111; color: #e6c669; border: 1px solid #d4af37;
+            padding: 8px; border-radius: 5px; font-family: 'Montserrat', sans-serif; font-weight: bold; outline: none; cursor: pointer;
+        }
+        .goog-te-gadget { color: transparent !important; font-size: 0px; }
+        .goog-te-gadget .goog-logo-link { display: none; }
+        .goog-te-banner-frame { display: none !important; }
+        
+        /* --- Hero Header & Offers --- */
+        .restaurant-info { padding: 20px; background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%); }
+        .rest-title { font-size: 28px; margin: 0 0 10px 0; color: #fff; }
+        .rest-meta { font-size: 13px; color: #aaa; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .rating-badge { background: #24963f; color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 13px;}
+        
+        .offers-scroll { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 10px; scrollbar-width: none; }
+        .offers-scroll::-webkit-scrollbar { display: none; }
+        
+        /* NEW: Clickable Offer Cards styling */
+        .offer-card { 
+            min-width: 220px; background: linear-gradient(45deg, #111, #222); border: 1px solid #333; 
+            padding: 12px 15px; border-radius: 12px; display: flex; align-items: center; gap: 10px;
+            cursor: pointer; transition: all 0.2s ease;
+        }
+        .offer-card:hover {
+            border-color: #d4af37; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.15);
+        }
+        .offer-text { font-size: 12px; font-weight: 600; color: #e6c669; line-height: 1.4; pointer-events: none; }
+
+        /* --- Live Search Bar --- */
+        .search-container { padding: 10px 20px; position: sticky; top: 65px; background: #0a0a0a; z-index: 999; }
+        .search-input {
+            width: 100%; box-sizing: border-box; background: #111; border: 1px solid #333;
+            color: #fff; padding: 12px 20px; border-radius: 12px; font-size: 15px;
+            font-family: 'Montserrat', sans-serif; box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+        .search-input:focus { outline: none; border-color: #d4af37; }
+
+        .menu-container { max-width: 1100px; margin: 0 auto; padding: 10px 20px 100px 20px; }
+
+        /* --- Veg / Non-Veg / Fav Toggles --- */
+        .diet-filters { display: flex; gap: 12px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 5px; scrollbar-width: none;}
+        .diet-filters::-webkit-scrollbar { display: none; }
+        .diet-btn {
+            background-color: #111; color: #fff; border: 1px solid #333; padding: 8px 16px; 
+            border-radius: 8px; font-family: 'Montserrat', sans-serif; font-weight: 600; 
+            cursor: pointer; display: flex; align-items: center; gap: 8px; font-size: 13px; white-space: nowrap;
+            transition: 0.2s;
+        }
+        .diet-btn.active { border-color: #d4af37; color: #d4af37; background: rgba(212, 175, 55, 0.1);}
+        .icon-veg { width: 10px; height: 10px; border: 1px solid #28a745; display: flex; justify-content: center; align-items: center; border-radius: 2px;}
+        .icon-veg::after { content: ''; display: block; width: 6px; height: 6px; background: #28a745; border-radius: 50%; }
+        .icon-nonveg { width: 10px; height: 10px; border: 1px solid #dc3545; display: flex; justify-content: center; align-items: center; border-radius: 2px;}
+        .icon-nonveg::after { content: ''; display: block; width: 0; height: 0; border-left: 3px solid transparent; border-right: 3px solid transparent; border-bottom: 5px solid #dc3545; }
+
+        /* --- Layout with Sidebar --- */
+        .menu-layout { display: flex; text-align: left; gap: 30px; align-items: flex-start; }
+        
+        .sidebar-filter {
+            position: sticky; top: 140px; width: 250px; background: #111;
+            border: 1px solid #333; border-radius: 12px; padding: 20px 0;
+            max-height: calc(100vh - 160px); overflow-y: auto; scrollbar-width: thin; scrollbar-color: #d4af37 #111;
+        }
+        .sidebar-filter h3 { color: #e6c669; font-family: 'Playfair Display', serif; font-size: 20px; border-bottom: 1px solid #333; padding-bottom: 10px; margin: 0 20px 15px 20px; }
+        .sidebar-filter a {
+            color: #ccc; padding: 10px 20px; text-decoration: none; display: block;
+            border-bottom: 1px solid #222; font-size: 14px; transition: 0.2s;
+        }
+        .sidebar-filter a:hover { background-color: #d4af37; color: #000; font-weight: bold; padding-left: 25px; }
+
+        .menu-items { width: calc(100% - 280px); }
+        .category-title { margin-top: 10px; color: #fff; font-size: 22px; font-weight: 700; border-bottom: 1px dashed #333; padding-bottom: 10px; margin-bottom: 15px; }
+
+        /* --- Zomato Style Item Cards --- */
+        .item-card { 
+            display: flex; justify-content: space-between; padding: 20px 0; 
+            border-bottom: 1px solid #222; align-items: flex-start; gap: 15px;
+        }
+        .item-info { flex-grow: 1; max-width: 70%; }
+        
+        .bestseller-tag {
+            color: #d4af37; font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+            margin-bottom: 5px; display: inline-flex; align-items: center; gap: 4px;
+        }
+
+        .title-row { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+        .item-info h3 { margin: 0; font-size: 17px; color: #fff; font-weight: 600; line-height: 1.3;}
+        .item-info p.price { margin: 5px 0 8px 0; font-weight: 600; color: #fff; font-size: 15px;}
+        .item-info p.desc { margin: 0; font-size: 13px; color: #888; line-height: 1.4; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;}
+        
+        /* Right Side Image Box */
+        .item-image-box {
+            position: relative; width: 110px; height: 110px; border-radius: 12px;
+            background: linear-gradient(45deg, #1a1a1a, #2a2a2a); border: 1px solid #333;
+            display: flex; justify-content: center; align-items: center; flex-shrink: 0;
+        }
+        .item-image-box::before { content: '🍲'; font-size: 40px; opacity: 0.5; }
+
+        .add-btn-container {
+            position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%);
+            width: 90px; box-shadow: 0 4px 8px rgba(0,0,0,0.6); border-radius: 8px;
+        }
+        .add-btn { 
+            background-color: #fff; color: #d4af37; border: 1px solid #d4af37; 
+            width: 100%; padding: 8px 0; cursor: pointer; border-radius: 8px; 
+            font-weight: 800; font-family: 'Montserrat', sans-serif; font-size: 15px; text-align: center;
+        }
+        .inline-qty { 
+            display: flex; align-items: center; background: #fff; border: 1px solid #d4af37; 
+            border-radius: 8px; overflow: hidden; justify-content: space-between; width: 100%;
+        }
+        .inline-qty .qty-btn { background: #fff; color: #d4af37; border: none; padding: 8px 12px; cursor: pointer; font-weight: 800; font-size: 16px; }
+        .inline-qty .qty-text { color: #d4af37; font-size: 15px; font-weight: 800; }
+
+        /* --- Floating Cart Container & Payment Popup --- */
+        .floating-cart-container {
+            position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%);
+            width: 90%; max-width: 450px; z-index: 1000;
+            display: flex; flex-direction: column; align-items: center; gap: 8px;
+            transition: 0.3s;
+        }
+
+        .payment-trust-badge {
+            background-color: rgba(17, 17, 17, 0.95); border: 1px solid #333; color: #aaa;
+            padding: 8px 20px; border-radius: 20px; font-size: 12px; font-family: 'Montserrat', sans-serif;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); letter-spacing: 0.5px; cursor: pointer; transition: 0.2s;
+        }
+        .payment-trust-badge:hover { background-color: #222; color: #e6c669; border-color: #d4af37; }
+
+        .payment-popup {
+            display: none; position: absolute; bottom: 105%; width: 100%;
+            background-color: #111; border: 1px solid #d4af37; border-radius: 10px;
+            padding: 15px; box-sizing: border-box; box-shadow: 0 -5px 20px rgba(0,0,0,0.8);
+            z-index: 1001; text-align: left; animation: fadeIn 0.2s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .payment-option-btn {
+            display: block; padding: 12px 10px; color: #fff; text-decoration: none; border-bottom: 1px dashed #333;
+            transition: all 0.2s ease; cursor: pointer; font-size: 14px; border-radius: 6px;
+        }
+        .payment-option-btn:hover { background-color: #222; color: #d4af37; padding-left: 15px; border-bottom-color: transparent; }
+        .payment-option-btn:last-child { border-bottom: none; }
+
+        .floating-cart-btn { 
+            background-color: #d4af37; color: #000; padding: 16px 20px; border-radius: 12px; 
+            font-weight: 700; font-size: 15px; box-shadow: 0 5px 20px rgba(212, 175, 55, 0.3); 
+            text-decoration: none; display: flex; align-items: center; 
+            justify-content: space-between; box-sizing: border-box; font-family: 'Montserrat', sans-serif; 
+            width: 100%; transition: 0.3s;
+        }
+        .floating-cart-btn:hover { background-color: #fceea7; transform: translateY(-2px); }
+
+        .mobile-floating-filter { display: none; }
+
+        /* Profile Modal */
+        .profile-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.8); z-index: 2000; justify-content: center; align-items: center; }
+        .profile-card { background-color: #111; border: 1px solid #333; border-radius: 15px; padding: 30px; width: 90%; max-width: 400px; box-sizing: border-box; max-height: 85vh; overflow-y: auto; text-align: left; position: relative; animation: slideUp 0.3s ease-out; }
+        @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .close-profile { position: absolute; top: 15px; right: 20px; color: #aaa; font-size: 24px; cursor: pointer; }
+
+        /* NEW: Toast Message for Copy Confirmation */
+        #toast-msg {
+            display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+            background: #24963f; color: #fff; padding: 12px 25px; border-radius: 8px;
+            z-index: 3000; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            text-align: center; font-family: 'Montserrat', sans-serif; font-size: 14px;
+        }
+
+        @media (max-width: 768px) {
+            .menu-layout { flex-direction: column; }
+            .sidebar-filter { display: none; }
+            .menu-items { width: 100%; }
+            .floating-cart-container { bottom: 20px; left: 20px; right: 20px; transform: none; width: auto; max-width: none; }
+            .mobile-floating-filter { display: block; position: fixed; bottom: 30px; right: 20px; z-index: 999; transition: bottom 0.3s ease; }
+            .filter-btn { background-color: #000; color: #fff; border: 1px solid #333; padding: 12px 20px; font-size: 14px; border-radius: 30px; cursor: pointer; font-family: 'Montserrat', sans-serif; font-weight: bold; box-shadow: 0 5px 15px rgba(0,0,0,0.8); display: flex; gap: 8px; align-items: center;}
+            .filter-dropdown-content { display: none; position: absolute; bottom: 60px; right: 0; background-color: #111; width: 220px; box-shadow: 0 -5px 25px rgba(0,0,0,0.9); border: 1px solid #333; border-radius: 12px; max-height: 350px; overflow-y: auto; }
+            .filter-dropdown-content a { color: #ccc; padding: 15px 20px; text-decoration: none; display: block; border-bottom: 1px solid #222; font-size: 14px; }
+            .show-filter { display: block; }
+            .profile-modal { align-items: flex-end; }
+            .profile-card { border-radius: 20px 20px 0 0; width: 100%; }
+            #toast-msg { width: 90%; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Toast Message Container -->
+    <div id="toast-msg">Copied!</div>
+
+    <!-- Top Sticky Header -->
+    <div class="top-header">
+        <h1 class="brand-name">V.N.A Savji</h1>
+        <div class="header-actions">
+            <div id="google_translate_element" style="height:35px; overflow:hidden;"></div>
+            <div class="profile-icon" onclick="openProfile()">👤</div>
+        </div>
+    </div>
+
+    <!-- Restaurant Hero Banner -->
+    <div class="restaurant-info">
+        <h2 class="rest-title">V.N.A Savji Restaurant</h2>
+        <div class="rest-meta">
+            <span class="rating-badge">⭐ 4.6 (1K+ ratings)</span>
+            <span>• North Indian, Savji</span>
+            <span>• Solapur</span>
+        </div>
+        
+        <!-- Offers Carousel with Click Actions -->
+        <div class="offers-scroll">
+            <div class="offer-card" onclick="copyPromoCode('SAVJI50', '✅ Code SAVJI50 Copied!')">
+                <div style="font-size:24px;">🏷️</div>
+                <div class="offer-text">50% OFF up to ₹100<br><span style="color:#aaa; font-weight:400;">Use code SAVJI50</span></div>
+            </div>
+            <div class="offer-card" onclick="copyPromoCode('FREEDEL', '✅ Free Delivery auto-applied on orders above ₹500!')">
+                <div style="font-size:24px;">🏍️</div>
+                <div class="offer-text">Free Delivery<br><span style="color:#aaa; font-weight:400;">On orders above ₹500</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Search Bar -->
+    <div class="search-container">
+        <input type="text" id="searchInput" class="search-input" placeholder="Search for dishes (e.g., Chicken Thali)..." onkeyup="searchMenu()">
+    </div>
+
+    <div class="menu-container">
+        
+        <!-- Filters -->
+        <div class="diet-filters">
+            <button class="diet-btn active" id="btn-all" onclick="filterMenu('all')">All</button>
+            <button class="diet-btn" id="btn-veg" onclick="filterMenu('veg')"><span class="icon-veg"></span> Veg</button>
+            <button class="diet-btn" id="btn-nonveg" onclick="filterMenu('nonveg')"><span class="icon-nonveg"></span> Non-Veg</button>
+            <button class="diet-btn" id="btn-fav" onclick="filterMenu('fav')">❤️ Favorites</button>
+        </div>
+
+        <div class="menu-layout">
+            
+            <!-- Desktop Sidebar Menu -->
+            <div class="sidebar-filter">
+                <h3>📋 Menu</h3>
+                {% for category in menu_data.keys() %}
+                    <a href="#cat-{{ loop.index }}">{{ category }}</a>
+                {% endfor %}
+            </div>
+
+            <div class="menu-items" id="main-menu-list">
+                {% for category, items in menu_data.items() %}
+                    <div class="category-group" data-cat-name="{{ category|lower }}">
+                        <h2 id="cat-{{ loop.index }}" class="category-title">{{ category }}</h2>
+                        
+                        {% for item in items %}
+                        <div class="item-card" data-name="{{ item.name|escape }}" data-desc="{{ item.desc|lower }}" data-cat="{{ category|lower }}">
+                            
+                            <!-- Left Side: Details -->
+                            <div class="item-info">
+                                
+                                {% if "Thali" in item.name or "Chicken" in item.name %}
+                                    <div class="bestseller-tag">⭐ BESTSELLER</div>
+                                {% endif %}
+
+                                <div class="title-row">
+                                    {% if "veg" in category|lower and "non" not in category|lower %}
+                                        <span class="icon-veg"></span>
+                                    {% else %}
+                                        <span class="icon-nonveg"></span>
+                                    {% endif %}
+                                    
+                                    <h3>{{ item.name }}</h3>
+                                    <span class="fav-icon" style="cursor:pointer; font-size:18px;" data-item="{{ item.name|escape }}" data-price="{{ item.price }}" onclick="toggleFav('{{ item.name|escape }}', {{ item.price }})">🤍</span>
+                                </div>
+                                
+                                <p class="price">₹{{ '%.2f' % item.price }}</p>
+                                {% if item.desc %}
+                                    <p class="desc">{{ item.desc }}</p>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Right Side: Image + Floating Button -->
+                            <div class="item-image-box">
+                                <div class="add-btn-container" data-name="{{ item.name|escape }}" data-price="{{ item.price }}">
+                                    <button class="add-btn" onclick="addToCart('{{ item.name|escape }}', {{ item.price }})">ADD</button>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu Pill -->
+    <div class="mobile-floating-filter" id="mobile-filter-container">
+        <button class="filter-btn" onclick="toggleFilter()">🍽️ Menu</button>
+        <div id="filterDropdown" class="filter-dropdown-content">
+            {% for category in menu_data.keys() %}
+                <a href="#cat-{{ loop.index }}" onclick="toggleFilter()">{{ category }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Floating Cart + Interactive Payment Badge -->
+    <div class="floating-cart-container" id="floating-btn-container" style="display: none;">
+        
+        <button class="payment-trust-badge" onclick="togglePaymentPopup(event)">💳 Payment Methods ▼</button>
+        
+        <div class="payment-popup" id="payment-popup">
+            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 5px;">
+                <h4 style="margin: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 18px;">Accepted Payments</h4>
+                <span style="color: #ccc; cursor: pointer; font-size: 22px; line-height: 1;" onclick="togglePaymentPopup(event)">&times;</span>
+            </div>
+            <div style="display: flex; flex-direction: column;">
+                <a class="payment-option-btn" onclick="quickCheckout()">📱 <b>UPI:</b> GPay, PhonePe, Paytm <span style="float: right;">➔</span></a>
+                <a class="payment-option-btn" onclick="quickCheckout()">💳 <b>Cards:</b> Visa, MasterCard, RuPay <span style="float: right;">➔</span></a>
+                <a class="payment-option-btn" onclick="quickCheckout()">🏦 <b>Net Banking:</b> All major banks <span style="float: right;">➔</span></a>
+            </div>
+        </div>
+
+        <a href="/checkout" class="floating-cart-btn" id="floating-link">
+            <div>
+                <span id="float-qty" style="font-weight:800;">0</span> ITEMS <br>
+                <span style="font-size:13px; font-weight:normal;">₹<span id="float-total">0</span></span>
+            </div>
+            <span>Next ➔</span>
+        </a>
+    </div>
+
+    <!-- Profile Modal -->
+    <div class="profile-modal" id="profileModal">
+        <div class="profile-card">
+            <span class="close-profile" onclick="closeProfile()">&times;</span>
+            <h2 style="margin-top: 0; border-bottom: 1px solid #333; padding-bottom: 15px; color:#e6c669;">My Account</h2>
+            <div style="margin-bottom: 15px;">
+                <p style="color:#aaa; font-size:12px; margin:0 0 5px 0;">NAME</p>
+                <p id="prof-name" style="margin:0; font-size:16px; font-weight:bold;">Guest</p>
+            </div>
+            <div style="margin-bottom: 15px;">
+                <p style="color:#aaa; font-size:12px; margin:0 0 5px 0;">CONTACT</p>
+                <p id="prof-contact" style="margin:0; font-size:16px; font-weight:bold;">Not provided</p>
+            </div>
+            <button onclick="closeProfile()" style="width: 100%; background: #333; color: #fff; border: none; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top:20px;">Close</button>
+        </div>
+    </div>
+
+    <script>
+        // --- PROMO CODE / OFFER LOGIC ---
+        function copyPromoCode(code, msg) {
+            // Write to clipboard (if supported and if it's an actual code)
+            if (navigator.clipboard && code !== 'FREEDEL') {
+                navigator.clipboard.writeText(code).catch(err => console.log('Clipboard access denied.'));
+            }
+            
+            // Show toast message
+            const toast = document.getElementById('toast-msg');
+            toast.innerText = msg;
+            toast.style.display = 'block';
+            
+            // Hide it after 3 seconds
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+
+        // --- LIVE SEARCH LOGIC ---
+        function searchMenu() {
+            let input = document.getElementById('searchInput').value.toLowerCase();
+            let currentFilter = document.querySelector('.diet-btn.active').id.replace('btn-', '');
+            
+            document.querySelectorAll('.category-group').forEach(group => {
+                let visibleCount = 0;
+                
+                group.querySelectorAll('.item-card').forEach(card => {
+                    let name = card.getAttribute('data-name').toLowerCase();
+                    let desc = card.getAttribute('data-desc');
+                    let cat = card.getAttribute('data-cat');
+                    
+                    let isVeg = desc.includes('vegetarian') || (cat.includes('veg') && !cat.includes('non veg'));
+                    let matchesTab = true;
+                    if(currentFilter === 'veg' && !isVeg) matchesTab = false;
+                    if(currentFilter === 'nonveg' && isVeg) matchesTab = false;
+
+                    if (name.includes(input) && matchesTab) {
+                        card.style.display = 'flex';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                group.style.display = (visibleCount > 0) ? 'block' : 'none';
+            });
+        }
+
+        // --- FILTER LOGIC (Veg/NonVeg/Favs) ---
+        function filterMenu(type) {
+            document.querySelectorAll('.diet-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById('btn-' + type).classList.add('active');
+
+            let favs = JSON.parse(localStorage.getItem('vna_favs') || '{}');
+            document.getElementById('searchInput').value = ''; 
+
+            document.querySelectorAll('.category-group').forEach(group => {
+                let visibleCount = 0;
+                group.querySelectorAll('.item-card').forEach(card => {
+                    let desc = card.getAttribute('data-desc');
+                    let cat = card.getAttribute('data-cat');
+                    let name = card.getAttribute('data-name');
+                    
+                    let isVeg = desc.includes('vegetarian') || (cat.includes('veg') && !cat.includes('non veg'));
+
+                    let shouldShow = false;
+                    if (type === 'all') shouldShow = true;
+                    if (type === 'veg' && isVeg) shouldShow = true;
+                    if (type === 'nonveg' && !isVeg) shouldShow = true;
+                    if (type === 'fav' && favs[name]) shouldShow = true;
+
+                    card.style.display = shouldShow ? 'flex' : 'none';
+                    if (shouldShow) visibleCount++;
+                });
+                group.style.display = (visibleCount > 0) ? 'block' : 'none';
+            });
+        }
+
+        // --- FAVORITES LOGIC ---
+        function toggleFav(name, price) {
+            let favs = JSON.parse(localStorage.getItem('vna_favs') || '{}');
+            if(favs[name]) delete favs[name];
+            else favs[name] = price;
+            localStorage.setItem('vna_favs', JSON.stringify(favs));
+            renderFavs();
+        }
+
+        function renderFavs() {
+            let favs = JSON.parse(localStorage.getItem('vna_favs') || '{}');
+            document.querySelectorAll('.fav-icon').forEach(icon => {
+                let name = icon.getAttribute('data-item');
+                if(favs[name]) { icon.innerText = '❤️'; icon.style.color = '#dc3545'; } 
+                else { icon.innerText = '🤍'; icon.style.color = 'inherit'; }
+            });
+        }
+
+        // --- UI TOGGLES ---
+        function toggleFilter() { document.getElementById("filterDropdown").classList.toggle("show-filter"); }
+        
+        function togglePaymentPopup(event) {
+            if (event) event.stopPropagation(); 
+            const popup = document.getElementById("payment-popup");
+            popup.style.display = (popup.style.display === "block") ? "none" : "block";
+        }
+        
+        function quickCheckout() {
+            let finalTotal = document.getElementById('float-total').innerText;
+            window.location.href = '/checkout?amount=' + finalTotal;
+        }
+
+        function openProfile() {
+            document.getElementById('profileModal').style.display = 'flex';
+            let savedName = sessionStorage.getItem('customer_name');
+            let savedPhone = sessionStorage.getItem('customer_contact');
+            if(savedName) document.getElementById('prof-name').innerText = savedName;
+            if(savedPhone) document.getElementById('prof-contact').innerText = savedPhone;
+        }
+        function closeProfile() { document.getElementById('profileModal').style.display = 'none'; }
+
+        window.onclick = function(event) {
+            if (!event.target.closest('.filter-btn')) {
+                var dropdowns = document.getElementsByClassName("filter-dropdown-content");
+                for (var i = 0; i < dropdowns.length; i++) dropdowns[i].classList.remove('show-filter');
+            }
+            if (!event.target.closest('.payment-trust-badge') && !event.target.closest('.payment-popup')) {
+                var paymentPopup = document.getElementById("payment-popup");
+                if (paymentPopup) paymentPopup.style.display = "none";
+            }
+            if (event.target == document.getElementById('profileModal')) closeProfile();
+        }
+
+        // --- CART LOGIC ---
+        let savedCart = sessionStorage.getItem('vna_cart');
+        let cart = savedCart ? JSON.parse(savedCart) : {};
+
+        window.onload = function() { 
+            updateCart(); 
+            renderFavs();
+        };
+
+        function addToCart(name, price) {
+            if(cart[name]) cart[name].qty++; else cart[name] = {price: price, qty: 1};
+            updateCart();
+        }
+        function increaseQty(name) { if(cart[name]) { cart[name].qty++; updateCart(); } }
+        function decreaseQty(name) {
+            if(cart[name]) {
+                cart[name].qty--;
+                if(cart[name].qty <= 0) delete cart[name];
+                updateCart();
+            }
+        }
+
+        function updateCart() {
+            let sub = 0; let totalItems = 0; 
+            for(let i in cart) {
+                sub += cart[i].price * cart[i].qty;
+                totalItems += cart[i].qty; 
+            }
+            
+            document.querySelectorAll('.add-btn-container').forEach(container => {
+                let name = container.getAttribute('data-name');
+                let price = container.getAttribute('data-price');
+                let safeName = name.replace(/'/g, "\\'");
+                
+                if (cart[name] && cart[name].qty > 0) {
+                    container.innerHTML = `
+                        <div class="inline-qty">
+                            <button class="qty-btn" onclick="decreaseQty('${safeName}')">-</button>
+                            <span class="qty-text">${cart[name].qty}</span>
+                            <button class="qty-btn" onclick="increaseQty('${safeName}')">+</button>
+                        </div>
+                    `;
+                } else {
+                    container.innerHTML = `<button class="add-btn" onclick="addToCart('${safeName}', ${price})">ADD</button>`;
+                }
+            });
+
+            let gst = sub * 0.05;
+            let finalTotal = (sub + gst).toFixed(2);
+            
+            const floatingContainer = document.getElementById('floating-btn-container');
+            const mobileFilter = document.getElementById('mobile-filter-container');
+
+            if (totalItems > 0) {
+                floatingContainer.style.display = 'flex';
+                document.getElementById('float-qty').innerText = totalItems;
+                document.getElementById('float-total').innerText = finalTotal;
+                mobileFilter.style.bottom = '120px';
+            } else {
+                floatingContainer.style.display = 'none';
+                mobileFilter.style.bottom = '30px';
+                document.getElementById("payment-popup").style.display = "none";
+            }
+
+            sessionStorage.setItem('vna_cart', JSON.stringify(cart));
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>

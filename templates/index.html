@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome - V.N.A Savji</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;600&display=swap');
+
+        /* Dark Theme Settings */
+        body {
+            background-color: #000;
+            color: #fff;
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .welcome-screen { text-align: center; }
+        
+        .welcome-prefix { 
+            color: #e6c669; 
+            font-size: 28px; 
+            font-family: 'Playfair Display', serif; 
+            margin-bottom: 10px; 
+        }
+
+        .main-logo-img { max-width: 250px; margin-bottom: 30px; }
+
+        .welcome-btn { 
+            background-color: #d4af37; 
+            color: #000; 
+            padding: 15px 35px; 
+            text-decoration: none; 
+            border-radius: 8px; 
+            font-weight: bold; 
+            font-size: 18px; 
+            transition: background-color 0.3s; 
+            display: inline-block; 
+        }
+        .welcome-btn:hover { background-color: #fceea7; }
+
+        /* Google Translate Dropdown Styling */
+        #google_translate_element select {
+            background-color: #111;
+            color: #e6c669;
+            border: 1px solid #d4af37;
+            padding: 8px;
+            border-radius: 5px;
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            outline: none;
+        }
+        .goog-te-gadget { color: transparent !important; font-size: 0px; }
+        .goog-te-gadget .goog-logo-link { display: none; }
+        .goog-te-banner-frame { display: none !important; }
+        body { top: 0px !important; }
+    </style>
+</head>
+<body>
+    
+    <!-- The Language Switcher Dropdown (Top Right Corner) -->
+    <div style="position: absolute; top: 15px; right: 20px; z-index: 1000;" id="google_translate_element"></div>
+
+    <div class="welcome-screen">
+        <p class="welcome-prefix">Welcome to</p>
+
+        <!-- Your exact logo image -->
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="V.N.A Savji Logo" class="main-logo-img">
+
+        <br>
+        
+        <!-- THIS LINK NOW POINTS TO THE NEW LOGIN PAGE -->
+        <a href="/login" class="welcome-btn">Login & Order Now</a>
+        
+    </div>
+
+    <!-- Google Translate Scripts -->
+    <script type="text/javascript">
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'en', 
+                includedLanguages: 'en,hi,mr', /* Only allows English, Hindi, and Marathi */
+                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
+            }, 'google_translate_element');
+        }
+    </script>
+    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+
+</body>
+</html>
