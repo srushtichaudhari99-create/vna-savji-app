@@ -27,7 +27,6 @@
         .action-btn { width: 100%; background-color: #d4af37; color: #000; border: none; padding: 15px; border-radius: 6px; font-weight: bold; font-size: 18px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: 0.3s; margin-top: 25px; box-sizing: border-box; }
         .action-btn:hover { background-color: #fceea7; }
 
-        /* --- NEW: Back to Menu Button Styling --- */
         .secondary-btn { 
             background-color: transparent; 
             color: #d4af37; 
@@ -41,7 +40,6 @@
             background-color: rgba(212, 175, 55, 0.1); 
             color: #fceea7;
         }
-        /* ---------------------------------------- */
 
         .order-summary { background: #0a0a0a; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #222; text-align: left; font-family: 'Montserrat', sans-serif;}
         .order-summary h3 { margin-top: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 24px; border-bottom: 1px solid #333; padding-bottom: 10px; text-align: center;}
@@ -69,32 +67,33 @@
         </div>
         
         <div style="text-align: center; margin-bottom: 25px;">
-            <p style="font-family: 'Montserrat', sans-serif; font-size: 14px; color: #ccc; margin-bottom: 15px;">Scan to pay exactly <b>₹{{ amount }}</b> via PhonePe, GPay, or Paytm</p>
+            <p style="font-family: 'Montserrat', sans-serif; font-size: 14px; color: #ccc; margin-bottom: 15px;">Scan to pay exactly <b id="display-amount">₹0.00</b> via PhonePe, GPay, or Paytm</p>
             <div style="padding: 10px; border: 3px solid #d4af37; display: inline-block; background-color: #fff; border-radius: 10px;">
                 <img src="{{ qr_image_url }}" alt="Live UPI QR Code" style="width: 200px; height: 200px; display: block;">
             </div>
         </div>
         
-        <form action="/success" method="POST" enctype="multipart/form-data" id="checkout-form">
+        <form action="/success" method="POST" enctype="multipart/form-data" id="checkout-form" onsubmit="sendToWhatsApp()">
             
             <input type="hidden" name="cart_data" id="hidden_cart_data">
 
             <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">1. Delivery Details</h3>
+            
+            <!-- These fields are blank and required to ensure fresh input -->
             <input type="text" name="customer_name" id="input-name" class="form-input" placeholder="Your Full Name" required>
-            <input type="tel" name="customer_phone" class="form-input" placeholder="Your WhatsApp Mobile Number" required>
+            <input type="tel" name="customer_phone" id="input-phone" class="form-input" placeholder="Your WhatsApp Mobile Number" required>
             <textarea name="customer_address" id="input-address" class="form-input" placeholder="Complete Delivery Address" rows="3" required></textarea>
             
             <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">2. Payment Proof</h3>
-            <input type="text" name="transaction_id" class="form-input" placeholder="12-digit UTR / Transaction ID" required>
+            <input type="text" name="transaction_id" id="input-txn" class="form-input" placeholder="12-digit UTR / Transaction ID" required>
             
             <input type="file" id="screenshot-upload" name="payment_screenshot" accept="image/*" required style="display: none;" onchange="showFileName()">
             <label for="screenshot-upload" class="file-upload-label" id="upload-text">
                 📸 Tap here to Upload Screenshot
             </label>
             
-            <button type="submit" class="action-btn">Confirm Order</button>
+            <button type="submit" class="action-btn">Confirm & Send to WhatsApp</button>
             
-            <!-- NEW: Back to Menu Button -->
             <a href="/menu" class="action-btn secondary-btn">Back to Menu</a>
 
         </form>
@@ -102,13 +101,10 @@
 
     <script>
         window.onload = function() {
-            // 1. Auto-fill the Customer Details from Login Page
-            let savedName = sessionStorage.getItem('customer_name');
-            let savedLoc = sessionStorage.getItem('customer_location');
-            if (savedName) document.getElementById('input-name').value = savedName;
-            if (savedLoc) document.getElementById('input-address').value = savedLoc;
+            // Auto-fill logic has been completely removed.
+            // Users will now be forced to enter their Name, Phone, and Address freshly.
 
-            // 2. Build the "Your Order" Receipt
+            // Build Receipt from Cart
             let savedCart = sessionStorage.getItem('vna_cart');
             if(savedCart) {
                 document.getElementById('hidden_cart_data').value = savedCart;
@@ -135,6 +131,7 @@
                 document.getElementById('chk-sub').innerText = '₹' + sub.toFixed(2);
                 document.getElementById('chk-gst').innerText = '₹' + gst.toFixed(2);
                 document.getElementById('chk-total').innerText = '₹' + finalTotal;
+                document.getElementById('display-amount').innerText = '₹' + finalTotal;
             }
         };
 
@@ -145,6 +142,36 @@
                 label.innerHTML = "✅ Screenshot Attached!";
                 label.style.borderColor = "#4CAF50"; label.style.color = "#4CAF50";
             }
+        }
+
+        function sendToWhatsApp() {
+            let cart = JSON.parse(sessionStorage.getItem('vna_cart') || '{}');
+            let name = document.getElementById('input-name').value;
+            let phone = document.getElementById('input-phone').value;
+            let address = document.getElementById('input-address').value;
+            let txnId = document.getElementById('input-txn').value;
+            let total = document.getElementById('chk-total').innerText;
+
+            let text = `🚨 *NEW ORDER ALERT!* 🚨\n\n`;
+            text += `*Customer:* ${name}\n`;
+            text += `*Phone:* ${phone}\n`;
+            text += `*Address:* ${address}\n\n`;
+            
+            text += `*🛍️ ORDER DETAILS:*\n`;
+            for (let item in cart) {
+                text += `▪️ ${cart[item].qty} x ${item}\n`;
+            }
+            
+            text += `\n*💰 Total Paid:* ${total}\n`;
+            text += `*🧾 Transaction ID:* ${txnId}\n\n`;
+            text += `_(Payment screenshot has been successfully uploaded to the website.)_`;
+
+            let encodedText = encodeURIComponent(text);
+            let ownerNumber = "917447430157";
+            let whatsappURL = `https://api.whatsapp.com/send?phone=${ownerNumber}&text=${encodedText}`;
+            
+            window.open(whatsappURL, '_blank');
+            sessionStorage.removeItem('vna_cart');
         }
     </script>
 </body>
