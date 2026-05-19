@@ -28,18 +28,10 @@
         .action-btn:hover { background-color: #fceea7; }
 
         .secondary-btn { 
-            background-color: transparent; 
-            color: #d4af37; 
-            border: 2px solid #d4af37; 
-            margin-top: 15px; 
-            display: block; 
-            text-align: center; 
-            text-decoration: none; 
+            background-color: transparent; color: #d4af37; border: 2px solid #d4af37; 
+            margin-top: 15px; display: block; text-align: center; text-decoration: none; 
         }
-        .secondary-btn:hover { 
-            background-color: rgba(212, 175, 55, 0.1); 
-            color: #fceea7;
-        }
+        .secondary-btn:hover { background-color: rgba(212, 175, 55, 0.1); color: #fceea7;}
 
         .order-summary { background: #0a0a0a; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #222; text-align: left; font-family: 'Montserrat', sans-serif;}
         .order-summary h3 { margin-top: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 24px; border-bottom: 1px solid #333; padding-bottom: 10px; text-align: center;}
@@ -47,6 +39,25 @@
         .cart-totals { border-top: 1px dashed #333; margin-top: 15px; padding-top: 15px; }
         .cart-totals-row { display: flex; justify-content: space-between; color: #aaa; margin-bottom: 5px; font-size: 14px;}
         .cart-grand-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 20px; color: #e6c669; margin-top: 10px; border-top: 1px solid #333; padding-top: 15px;}
+
+        /* Confirmation Modal Styling */
+        .confirm-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .confirm-card {
+            background-color: #111; border: 1px solid #d4af37; border-radius: 12px;
+            padding: 30px; width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3); animation: popIn 0.3s ease-out;
+            font-family: 'Montserrat', sans-serif;
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .btn-row { display: flex; gap: 15px; margin-top: 25px; }
+        .btn-confirm { flex: 1; background-color: #28a745; color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-confirm:hover { background-color: #218838; }
+        .btn-reject { flex: 1; background-color: #dc3545; color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-reject:hover { background-color: #c82333; }
     </style>
 </head>
 <body>
@@ -56,9 +67,7 @@
         
         <div class="order-summary">
             <h3>Your Order</h3>
-            <div id="checkout-cart-items">
-                <!-- Cart items will be injected here via JS -->
-            </div>
+            <div id="checkout-cart-items"></div>
             <div class="cart-totals">
                 <div class="cart-totals-row"><span>Subtotal:</span> <span id="chk-sub">₹0.00</span></div>
                 <div class="cart-totals-row"><span>GST (5%):</span> <span id="chk-gst">₹0.00</span></div>
@@ -73,15 +82,13 @@
             </div>
         </div>
         
-        <form action="/success" method="POST" enctype="multipart/form-data" id="checkout-form" onsubmit="sendToWhatsApp()">
+        <form action="/success" method="POST" enctype="multipart/form-data" id="checkout-form" onsubmit="triggerConfirmation(event)">
             
             <input type="hidden" name="cart_data" id="hidden_cart_data">
 
             <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">1. Delivery Details</h3>
-            
-            <!-- These fields are blank and required to ensure fresh input -->
             <input type="text" name="customer_name" id="input-name" class="form-input" placeholder="Your Full Name" required>
-            <input type="tel" name="customer_phone" id="input-phone" class="form-input" placeholder="Your WhatsApp Mobile Number" required>
+            <input type="tel" name="customer_phone" id="input-phone" class="form-input" placeholder="Your WhatsApp Mobile Number (e.g. 9876543210)" required>
             <textarea name="customer_address" id="input-address" class="form-input" placeholder="Complete Delivery Address" rows="3" required></textarea>
             
             <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">2. Payment Proof</h3>
@@ -92,19 +99,26 @@
                 📸 Tap here to Upload Screenshot
             </label>
             
-            <button type="submit" class="action-btn">Confirm & Send to WhatsApp</button>
-            
+            <button type="submit" class="action-btn">Place Order</button>
             <a href="/menu" class="action-btn secondary-btn">Back to Menu</a>
 
         </form>
     </div>
 
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-card">
+            <h2 style="color: #fff; margin-top: 0;">Confirm Your Order</h2>
+            <p style="color: #aaa; font-size: 14px; line-height: 1.5;">Are you sure you want to place this order? Once confirmed, your order details will be sent directly to the restaurant.</p>
+            
+            <div class="btn-row">
+                <button class="btn-reject" type="button" onclick="cancelOrder()">Cancel</button>
+                <button class="btn-confirm" type="button" onclick="finalizeOrder()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         window.onload = function() {
-            // Auto-fill logic has been completely removed.
-            // Users will now be forced to enter their Name, Phone, and Address freshly.
-
-            // Build Receipt from Cart
             let savedCart = sessionStorage.getItem('vna_cart');
             if(savedCart) {
                 document.getElementById('hidden_cart_data').value = savedCart;
@@ -144,17 +158,42 @@
             }
         }
 
+        // Intercept form submission to show modal
+        function triggerConfirmation(event) {
+            event.preventDefault(); 
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function cancelOrder() {
+            document.getElementById('confirmModal').style.display = 'none'; 
+        }
+
+        function finalizeOrder() {
+            sendToWhatsApp();
+            document.getElementById('checkout-form').submit();
+        }
+
         function sendToWhatsApp() {
             let cart = JSON.parse(sessionStorage.getItem('vna_cart') || '{}');
             let name = document.getElementById('input-name').value;
-            let phone = document.getElementById('input-phone').value;
+            let rawPhone = document.getElementById('input-phone').value;
             let address = document.getElementById('input-address').value;
             let txnId = document.getElementById('input-txn').value;
             let total = document.getElementById('chk-total').innerText;
 
-            let text = `🚨 *NEW ORDER ALERT!* 🚨\n\n`;
+            let now = new Date();
+            let timeString = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+            // Clean up the customer's phone number to build the quick-reply links
+            let cleanPhone = rawPhone.replace(/\D/g, ''); // Removes any spaces or dashes
+            if (cleanPhone.length === 10) {
+                cleanPhone = '91' + cleanPhone; // Automatically adds India country code if missing
+            }
+
+            let text = `🚨 *NEW ORDER ALERT!* 🚨\n`;
+            text += `🕒 *Ordered At:* ${timeString}\n\n`;
             text += `*Customer:* ${name}\n`;
-            text += `*Phone:* ${phone}\n`;
+            text += `*Phone:* ${rawPhone}\n`;
             text += `*Address:* ${address}\n\n`;
             
             text += `*🛍️ ORDER DETAILS:*\n`;
@@ -164,14 +203,27 @@
             
             text += `\n*💰 Total Paid:* ${total}\n`;
             text += `*🧾 Transaction ID:* ${txnId}\n\n`;
-            text += `_(Payment screenshot has been successfully uploaded to the website.)_`;
+            
+            // Generate the Auto-Reply Links for the Restaurant Owner
+            let confirmMsg = encodeURIComponent("✅ Confirm!! order will reach within 30 min.");
+            let rejectMsg = encodeURIComponent("❌ Sorry no order is accepted.");
+            
+            let confirmLink = `https://wa.me/${cleanPhone}?text=${confirmMsg}`;
+            let rejectLink = `https://wa.me/${cleanPhone}?text=${rejectMsg}`;
+
+            text += `⚡ *OWNER QUICK REPLY:*\n`;
+            text += `Tap a link below to instantly message the customer:\n\n`;
+            text += `✅ *TO CONFIRM:*\n${confirmLink}\n\n`;
+            text += `❌ *TO REJECT:*\n${rejectLink}\n\n`;
+            
+            text += `_(Payment screenshot uploaded to website.)_`;
 
             let encodedText = encodeURIComponent(text);
             let ownerNumber = "917447430157";
             let whatsappURL = `https://api.whatsapp.com/send?phone=${ownerNumber}&text=${encodedText}`;
             
             window.open(whatsappURL, '_blank');
-            sessionStorage.removeItem('vna_cart');
+            sessionStorage.removeItem('vna_cart'); 
         }
     </script>
 </body>

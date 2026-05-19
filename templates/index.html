@@ -2,92 +2,214 @@
 <html>
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Welcome - V.N.A Savji</title>
+    <title>Checkout - V.N.A Savji</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600&family=Montserrat:wght@400;600&display=swap');
-
-        /* Dark Theme Settings */
-        body {
-            background-color: #000;
-            color: #fff;
-            font-family: 'Montserrat', sans-serif;
-            margin: 0;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            min-height: 100vh;
-        }
-
-        .welcome-screen { text-align: center; }
         
-        .welcome-prefix { 
-            color: #e6c669; 
-            font-size: 28px; 
-            font-family: 'Playfair Display', serif; 
-            margin-bottom: 10px; 
+        body { background-color: #000; color: #e6c669; font-family: 'Playfair Display', serif; margin: 0; padding: 20px;}
+        .checkout-container { max-width: 500px; margin: 20px auto; padding: 30px; border: 1px solid #d4af37; border-radius: 10px; background-color: #111; }
+        
+        .form-input {
+            width: 100%; box-sizing: border-box; padding: 12px 15px; margin-top: 15px;
+            background-color: #050505; border: 1px solid #d4af37; color: #e6c669;
+            font-size: 15px; border-radius: 6px; font-family: 'Montserrat', sans-serif; transition: all 0.3s;
         }
-
-        .main-logo-img { max-width: 250px; margin-bottom: 30px; }
-
-        .welcome-btn { 
-            background-color: #d4af37; 
-            color: #000; 
-            padding: 15px 35px; 
-            text-decoration: none; 
-            border-radius: 8px; 
-            font-weight: bold; 
-            font-size: 18px; 
-            transition: background-color 0.3s; 
-            display: inline-block; 
+        .form-input:focus { outline: none; box-shadow: 0 0 10px rgba(212, 175, 55, 0.2); }
+        .form-input::placeholder { color: #555; }
+        
+        .file-upload-label {
+            display: block; width: 100%; box-sizing: border-box; background-color: #050505; 
+            border: 1px dashed #d4af37; color: #e6c669; padding: 15px; margin-top: 15px; 
+            border-radius: 6px; cursor: pointer; text-align: center; font-family: 'Montserrat', sans-serif;
         }
-        .welcome-btn:hover { background-color: #fceea7; }
+        .file-upload-label:hover { background-color: #1a1a1a; }
+        
+        .action-btn { width: 100%; background-color: #d4af37; color: #000; border: none; padding: 15px; border-radius: 6px; font-weight: bold; font-size: 18px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: 0.3s; margin-top: 25px; box-sizing: border-box; }
+        .action-btn:hover { background-color: #fceea7; }
 
-        /* Google Translate Dropdown Styling */
-        #google_translate_element select {
-            background-color: #111;
-            color: #e6c669;
-            border: 1px solid #d4af37;
-            padding: 8px;
-            border-radius: 5px;
-            font-family: 'Playfair Display', serif;
-            font-weight: bold;
-            outline: none;
+        .secondary-btn { 
+            background-color: transparent; color: #d4af37; border: 2px solid #d4af37; 
+            margin-top: 15px; display: block; text-align: center; text-decoration: none; 
         }
-        .goog-te-gadget { color: transparent !important; font-size: 0px; }
-        .goog-te-gadget .goog-logo-link { display: none; }
-        .goog-te-banner-frame { display: none !important; }
-        body { top: 0px !important; }
+        .secondary-btn:hover { background-color: rgba(212, 175, 55, 0.1); color: #fceea7;}
+
+        .order-summary { background: #0a0a0a; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #222; text-align: left; font-family: 'Montserrat', sans-serif;}
+        .order-summary h3 { margin-top: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 24px; border-bottom: 1px solid #333; padding-bottom: 10px; text-align: center;}
+        .cart-item { display: flex; justify-content: space-between; margin-bottom: 10px; color: #fff; font-size: 14px;}
+        .cart-totals { border-top: 1px dashed #333; margin-top: 15px; padding-top: 15px; }
+        .cart-totals-row { display: flex; justify-content: space-between; color: #aaa; margin-bottom: 5px; font-size: 14px;}
+        .cart-grand-total { display: flex; justify-content: space-between; font-weight: bold; font-size: 20px; color: #e6c669; margin-top: 10px; border-top: 1px solid #333; padding-top: 15px;}
+
+        /* --- NEW: Confirmation Modal Styling --- */
+        .confirm-modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.85); z-index: 2000; justify-content: center; align-items: center;
+        }
+        .confirm-card {
+            background-color: #111; border: 1px solid #d4af37; border-radius: 12px;
+            padding: 30px; width: 90%; max-width: 400px; text-align: center;
+            box-shadow: 0 10px 40px rgba(212, 175, 55, 0.3); animation: popIn 0.3s ease-out;
+            font-family: 'Montserrat', sans-serif;
+        }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        
+        .btn-row { display: flex; gap: 15px; margin-top: 25px; }
+        .btn-confirm { flex: 1; background-color: #28a745; color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-confirm:hover { background-color: #218838; }
+        .btn-reject { flex: 1; background-color: #dc3545; color: #fff; border: none; padding: 15px; border-radius: 8px; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-reject:hover { background-color: #c82333; }
     </style>
 </head>
 <body>
     
-    <!-- The Language Switcher Dropdown (Top Right Corner) -->
-    <div style="position: absolute; top: 15px; right: 20px; z-index: 1000;" id="google_translate_element"></div>
-
-    <div class="welcome-screen">
-        <p class="welcome-prefix">Welcome to</p>
-
-        <!-- Your exact logo image -->
-        <img src="{{ url_for('static', filename='logo.png') }}" alt="V.N.A Savji Logo" class="main-logo-img">
-
-        <br>
+    <div class="checkout-container">
+        <h1 style="color: #e6c669; font-size: 32px; margin-top: 0; text-align: center;">Checkout</h1>
         
-        <!-- THIS LINK NOW POINTS TO THE NEW LOGIN PAGE -->
-        <a href="/login" class="welcome-btn">Login & Order Now</a>
+        <div class="order-summary">
+            <h3>Your Order</h3>
+            <div id="checkout-cart-items"></div>
+            <div class="cart-totals">
+                <div class="cart-totals-row"><span>Subtotal:</span> <span id="chk-sub">₹0.00</span></div>
+                <div class="cart-totals-row"><span>GST (5%):</span> <span id="chk-gst">₹0.00</span></div>
+                <div class="cart-grand-total"><span>Total to Pay:</span> <span id="chk-total">₹0.00</span></div>
+            </div>
+        </div>
         
+        <div style="text-align: center; margin-bottom: 25px;">
+            <p style="font-family: 'Montserrat', sans-serif; font-size: 14px; color: #ccc; margin-bottom: 15px;">Scan to pay exactly <b id="display-amount">₹0.00</b> via PhonePe, GPay, or Paytm</p>
+            <div style="padding: 10px; border: 3px solid #d4af37; display: inline-block; background-color: #fff; border-radius: 10px;">
+                <img src="{{ qr_image_url }}" alt="Live UPI QR Code" style="width: 200px; height: 200px; display: block;">
+            </div>
+        </div>
+        
+        <form action="/success" method="POST" enctype="multipart/form-data" id="checkout-form" onsubmit="triggerConfirmation(event)">
+            
+            <input type="hidden" name="cart_data" id="hidden_cart_data">
+
+            <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">1. Delivery Details</h3>
+            <input type="text" name="customer_name" id="input-name" class="form-input" placeholder="Your Full Name" required>
+            <input type="tel" name="customer_phone" id="input-phone" class="form-input" placeholder="Your WhatsApp Mobile Number" required>
+            <textarea name="customer_address" id="input-address" class="form-input" placeholder="Complete Delivery Address" rows="3" required></textarea>
+            
+            <h3 style="font-family: 'Montserrat', sans-serif; font-size: 16px; margin: 25px 0 5px 0; border-bottom: 1px solid #333; padding-bottom: 5px;">2. Payment Proof</h3>
+            <input type="text" name="transaction_id" id="input-txn" class="form-input" placeholder="12-digit UTR / Transaction ID" required>
+            
+            <input type="file" id="screenshot-upload" name="payment_screenshot" accept="image/*" required style="display: none;" onchange="showFileName()">
+            <label for="screenshot-upload" class="file-upload-label" id="upload-text">
+                📸 Tap here to Upload Screenshot
+            </label>
+            
+            <button type="submit" class="action-btn">Place Order</button>
+            <a href="/menu" class="action-btn secondary-btn">Back to Menu</a>
+
+        </form>
     </div>
 
-    <!-- Google Translate Scripts -->
-    <script type="text/javascript">
-        function googleTranslateElementInit() {
-            new google.translate.TranslateElement({
-                pageLanguage: 'en', 
-                includedLanguages: 'en,hi,mr', /* Only allows English, Hindi, and Marathi */
-                layout: google.translate.TranslateElement.InlineLayout.SIMPLE
-            }, 'google_translate_element');
+    <div class="confirm-modal" id="confirmModal">
+        <div class="confirm-card">
+            <h2 style="color: #fff; margin-top: 0;">Confirm Your Order</h2>
+            <p style="color: #aaa; font-size: 14px; line-height: 1.5;">Are you sure you want to place this order? Once confirmed, your order details will be sent directly to the restaurant.</p>
+            
+            <div class="btn-row">
+                <button class="btn-reject" onclick="cancelOrder()">Cancel</button>
+                <button class="btn-confirm" onclick="finalizeOrder()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function() {
+            let savedCart = sessionStorage.getItem('vna_cart');
+            if(savedCart) {
+                document.getElementById('hidden_cart_data').value = savedCart;
+                
+                let cart = JSON.parse(savedCart);
+                let cartItemsHTML = '';
+                let sub = 0;
+                
+                for(let i in cart) {
+                    let itemTotal = cart[i].price * cart[i].qty;
+                    sub += itemTotal;
+                    cartItemsHTML += `
+                        <div class="cart-item">
+                            <span style="width: 75%;"><b>${cart[i].qty}x</b> ${i}</span>
+                            <span>₹${itemTotal.toFixed(2)}</span>
+                        </div>`;
+                }
+                
+                document.getElementById('checkout-cart-items').innerHTML = cartItemsHTML;
+                
+                let gst = sub * 0.05;
+                let finalTotal = (sub + gst).toFixed(2);
+                
+                document.getElementById('chk-sub').innerText = '₹' + sub.toFixed(2);
+                document.getElementById('chk-gst').innerText = '₹' + gst.toFixed(2);
+                document.getElementById('chk-total').innerText = '₹' + finalTotal;
+                document.getElementById('display-amount').innerText = '₹' + finalTotal;
+            }
+        };
+
+        function showFileName() {
+            const input = document.getElementById('screenshot-upload');
+            const label = document.getElementById('upload-text');
+            if (input.files && input.files.length > 0) {
+                label.innerHTML = "✅ Screenshot Attached!";
+                label.style.borderColor = "#4CAF50"; label.style.color = "#4CAF50";
+            }
+        }
+
+        // --- NEW LOGIC: Intercept form submission to show modal ---
+        function triggerConfirmation(event) {
+            event.preventDefault(); // Stop the form from submitting immediately
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function cancelOrder() {
+            document.getElementById('confirmModal').style.display = 'none'; // Just close the modal
+        }
+
+        function finalizeOrder() {
+            // 1. Send the WhatsApp message to the owner
+            sendToWhatsApp();
+            
+            // 2. Actually submit the form to the backend (/success page)
+            document.getElementById('checkout-form').submit();
+        }
+
+        function sendToWhatsApp() {
+            let cart = JSON.parse(sessionStorage.getItem('vna_cart') || '{}');
+            let name = document.getElementById('input-name').value;
+            let phone = document.getElementById('input-phone').value;
+            let address = document.getElementById('input-address').value;
+            let txnId = document.getElementById('input-txn').value;
+            let total = document.getElementById('chk-total').innerText;
+
+            // Generate Current Time and Date
+            let now = new Date();
+            let timeString = now.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' });
+
+            let text = `🚨 *NEW ORDER ALERT!* 🚨\n`;
+            text += `🕒 *Ordered At:* ${timeString}\n\n`;
+            text += `*Customer:* ${name}\n`;
+            text += `*Phone:* ${phone}\n`;
+            text += `*Address:* ${address}\n\n`;
+            
+            text += `*🛍️ ORDER DETAILS:*\n`;
+            for (let item in cart) {
+                text += `▪️ ${cart[item].qty} x ${item}\n`;
+            }
+            
+            text += `\n*💰 Total Paid:* ${total}\n`;
+            text += `*🧾 Transaction ID:* ${txnId}\n\n`;
+            text += `_(Payment screenshot has been successfully uploaded to the website.)_`;
+
+            let encodedText = encodeURIComponent(text);
+            let ownerNumber = "917447430157";
+            let whatsappURL = `https://api.whatsapp.com/send?phone=${ownerNumber}&text=${encodedText}`;
+            
+            window.open(whatsappURL, '_blank');
+            sessionStorage.removeItem('vna_cart'); // Clear cart
         }
     </script>
-    <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
-
 </body>
 </html>

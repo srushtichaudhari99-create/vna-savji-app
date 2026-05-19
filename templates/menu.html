@@ -36,25 +36,11 @@
         .goog-te-gadget .goog-logo-link { display: none; }
         .goog-te-banner-frame { display: none !important; }
         
-        /* --- Hero Header & Offers --- */
+        /* --- Hero Header --- */
         .restaurant-info { padding: 20px; background: linear-gradient(180deg, #1a1a1a 0%, #0a0a0a 100%); }
         .rest-title { font-size: 28px; margin: 0 0 10px 0; color: #fff; }
-        .rest-meta { font-size: 13px; color: #aaa; margin-bottom: 15px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+        .rest-meta { font-size: 13px; color: #aaa; margin-bottom: 5px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
         .rating-badge { background: #24963f; color: white; padding: 4px 8px; border-radius: 6px; font-weight: bold; font-size: 13px;}
-        
-        .offers-scroll { display: flex; overflow-x: auto; gap: 12px; padding-bottom: 10px; scrollbar-width: none; }
-        .offers-scroll::-webkit-scrollbar { display: none; }
-        
-        /* NEW: Clickable Offer Cards styling */
-        .offer-card { 
-            min-width: 220px; background: linear-gradient(45deg, #111, #222); border: 1px solid #333; 
-            padding: 12px 15px; border-radius: 12px; display: flex; align-items: center; gap: 10px;
-            cursor: pointer; transition: all 0.2s ease;
-        }
-        .offer-card:hover {
-            border-color: #d4af37; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(212, 175, 55, 0.15);
-        }
-        .offer-text { font-size: 12px; font-weight: 600; color: #e6c669; line-height: 1.4; pointer-events: none; }
 
         /* --- Live Search Bar --- */
         .search-container { padding: 10px 20px; position: sticky; top: 65px; background: #0a0a0a; z-index: 999; }
@@ -188,14 +174,6 @@
         @keyframes slideUp { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
         .close-profile { position: absolute; top: 15px; right: 20px; color: #aaa; font-size: 24px; cursor: pointer; }
 
-        /* NEW: Toast Message for Copy Confirmation */
-        #toast-msg {
-            display: none; position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
-            background: #24963f; color: #fff; padding: 12px 25px; border-radius: 8px;
-            z-index: 3000; font-weight: bold; box-shadow: 0 4px 15px rgba(0,0,0,0.5);
-            text-align: center; font-family: 'Montserrat', sans-serif; font-size: 14px;
-        }
-
         @media (max-width: 768px) {
             .menu-layout { flex-direction: column; }
             .sidebar-filter { display: none; }
@@ -208,16 +186,11 @@
             .show-filter { display: block; }
             .profile-modal { align-items: flex-end; }
             .profile-card { border-radius: 20px 20px 0 0; width: 100%; }
-            #toast-msg { width: 90%; }
         }
     </style>
 </head>
 <body>
 
-    <!-- Toast Message Container -->
-    <div id="toast-msg">Copied!</div>
-
-    <!-- Top Sticky Header -->
     <div class="top-header">
         <h1 class="brand-name">V.N.A Savji</h1>
         <div class="header-actions">
@@ -226,7 +199,6 @@
         </div>
     </div>
 
-    <!-- Restaurant Hero Banner -->
     <div class="restaurant-info">
         <h2 class="rest-title">V.N.A Savji Restaurant</h2>
         <div class="rest-meta">
@@ -234,28 +206,14 @@
             <span>• North Indian, Savji</span>
             <span>• Solapur</span>
         </div>
-        
-        <!-- Offers Carousel with Click Actions -->
-        <div class="offers-scroll">
-            <div class="offer-card" onclick="copyPromoCode('SAVJI50', '✅ Code SAVJI50 Copied!')">
-                <div style="font-size:24px;">🏷️</div>
-                <div class="offer-text">50% OFF up to ₹100<br><span style="color:#aaa; font-weight:400;">Use code SAVJI50</span></div>
-            </div>
-            <div class="offer-card" onclick="copyPromoCode('FREEDEL', '✅ Free Delivery auto-applied on orders above ₹500!')">
-                <div style="font-size:24px;">🏍️</div>
-                <div class="offer-text">Free Delivery<br><span style="color:#aaa; font-weight:400;">On orders above ₹500</span></div>
-            </div>
-        </div>
     </div>
 
-    <!-- Live Search Bar -->
     <div class="search-container">
         <input type="text" id="searchInput" class="search-input" placeholder="Search for dishes (e.g., Chicken Thali)..." onkeyup="searchMenu()">
     </div>
 
     <div class="menu-container">
         
-        <!-- Filters -->
         <div class="diet-filters">
             <button class="diet-btn active" id="btn-all" onclick="filterMenu('all')">All</button>
             <button class="diet-btn" id="btn-veg" onclick="filterMenu('veg')"><span class="icon-veg"></span> Veg</button>
@@ -265,7 +223,6 @@
 
         <div class="menu-layout">
             
-            <!-- Desktop Sidebar Menu -->
             <div class="sidebar-filter">
                 <h3>📋 Menu</h3>
                 {% for category in menu_data.keys() %}
@@ -281,7 +238,6 @@
                         {% for item in items %}
                         <div class="item-card" data-name="{{ item.name|escape }}" data-desc="{{ item.desc|lower }}" data-cat="{{ category|lower }}">
                             
-                            <!-- Left Side: Details -->
                             <div class="item-info">
                                 
                                 {% if "Thali" in item.name or "Chicken" in item.name %}
@@ -305,7 +261,6 @@
                                 {% endif %}
                             </div>
                             
-                            <!-- Right Side: Image + Floating Button -->
                             <div class="item-image-box">
                                 <div class="add-btn-container" data-name="{{ item.name|escape }}" data-price="{{ item.price }}">
                                     <button class="add-btn" onclick="addToCart('{{ item.name|escape }}', {{ item.price }})">ADD</button>
@@ -319,7 +274,6 @@
         </div>
     </div>
 
-    <!-- Mobile Menu Pill -->
     <div class="mobile-floating-filter" id="mobile-filter-container">
         <button class="filter-btn" onclick="toggleFilter()">🍽️ Menu</button>
         <div id="filterDropdown" class="filter-dropdown-content">
@@ -329,7 +283,6 @@
         </div>
     </div>
 
-    <!-- Floating Cart + Interactive Payment Badge -->
     <div class="floating-cart-container" id="floating-btn-container" style="display: none;">
         
         <button class="payment-trust-badge" onclick="togglePaymentPopup(event)">💳 Payment Methods ▼</button>
@@ -355,7 +308,6 @@
         </a>
     </div>
 
-    <!-- Profile Modal -->
     <div class="profile-modal" id="profileModal">
         <div class="profile-card">
             <span class="close-profile" onclick="closeProfile()">&times;</span>
@@ -373,24 +325,6 @@
     </div>
 
     <script>
-        // --- PROMO CODE / OFFER LOGIC ---
-        function copyPromoCode(code, msg) {
-            // Write to clipboard (if supported and if it's an actual code)
-            if (navigator.clipboard && code !== 'FREEDEL') {
-                navigator.clipboard.writeText(code).catch(err => console.log('Clipboard access denied.'));
-            }
-            
-            // Show toast message
-            const toast = document.getElementById('toast-msg');
-            toast.innerText = msg;
-            toast.style.display = 'block';
-            
-            // Hide it after 3 seconds
-            setTimeout(() => {
-                toast.style.display = 'none';
-            }, 3000);
-        }
-
         // --- LIVE SEARCH LOGIC ---
         function searchMenu() {
             let input = document.getElementById('searchInput').value.toLowerCase();

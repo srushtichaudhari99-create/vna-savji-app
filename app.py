@@ -11,7 +11,7 @@ os.makedirs('static/uploads', exist_ok=True)
 
 @app.route('/')
 def home():
-    return render_template('index.html')
+    return render_template('login.html') # <-- Change "index" to "login"
 
 # THIS IS THE NEW LOGIN ROUTE
 @app.route('/login')
