@@ -192,7 +192,18 @@
 <body>
 
     <div class="top-header">
-        <h1 class="brand-name">V.N.A Savji</h1>
+        
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <h1 class="brand-name">V.N.A Savji</h1>
+            <a href="/toggle" style="background: #111; color: #fff; padding: 6px 12px; text-decoration: none; border-radius: 6px; font-size: 12px; border: 1px solid #d4af37; font-weight: bold; cursor: pointer;">
+                {% if is_open %}
+                    🟢 ON
+                {% else %}
+                    🔴 OFF
+                {% endif %}
+            </a>
+        </div>
+
         <div class="header-actions">
             <div id="google_translate_element" style="height:35px; overflow:hidden;"></div>
             <div class="profile-icon" onclick="openProfile()">👤</div>
@@ -283,30 +294,39 @@
         </div>
     </div>
 
-    <div class="floating-cart-container" id="floating-btn-container" style="display: none;">
-        
-        <button class="payment-trust-badge" onclick="togglePaymentPopup(event)">💳 Payment Methods ▼</button>
-        
-        <div class="payment-popup" id="payment-popup">
-            <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 5px;">
-                <h4 style="margin: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 18px;">Accepted Payments</h4>
-                <span style="color: #ccc; cursor: pointer; font-size: 22px; line-height: 1;" onclick="togglePaymentPopup(event)">&times;</span>
+    {% if is_open %}
+        <div class="floating-cart-container" id="floating-btn-container" style="display: none;">
+            
+            <button class="payment-trust-badge" onclick="togglePaymentPopup(event)">💳 Payment Methods ▼</button>
+            
+            <div class="payment-popup" id="payment-popup">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 10px; margin-bottom: 5px;">
+                    <h4 style="margin: 0; color: #e6c669; font-family: 'Playfair Display', serif; font-size: 18px;">Accepted Payments</h4>
+                    <span style="color: #ccc; cursor: pointer; font-size: 22px; line-height: 1;" onclick="togglePaymentPopup(event)">&times;</span>
+                </div>
+                <div style="display: flex; flex-direction: column;">
+                    <a class="payment-option-btn" onclick="quickCheckout()">📱 <b>UPI:</b> GPay, PhonePe, Paytm <span style="float: right;">➔</span></a>
+                    <a class="payment-option-btn" onclick="quickCheckout()">💳 <b>Cards:</b> Visa, MasterCard, RuPay <span style="float: right;">➔</span></a>
+                    <a class="payment-option-btn" onclick="quickCheckout()">🏦 <b>Net Banking:</b> All major banks <span style="float: right;">➔</span></a>
+                </div>
             </div>
-            <div style="display: flex; flex-direction: column;">
-                <a class="payment-option-btn" onclick="quickCheckout()">📱 <b>UPI:</b> GPay, PhonePe, Paytm <span style="float: right;">➔</span></a>
-                <a class="payment-option-btn" onclick="quickCheckout()">💳 <b>Cards:</b> Visa, MasterCard, RuPay <span style="float: right;">➔</span></a>
-                <a class="payment-option-btn" onclick="quickCheckout()">🏦 <b>Net Banking:</b> All major banks <span style="float: right;">➔</span></a>
+
+            <a href="/checkout" class="floating-cart-btn" id="floating-link">
+                <div>
+                    <span id="float-qty" style="font-weight:800;">0</span> ITEMS <br>
+                    <span style="font-size:13px; font-weight:normal;">₹<span id="float-total">0</span></span>
+                </div>
+                <span>Next ➔</span>
+            </a>
+        </div>
+    {% else %}
+        <div class="floating-cart-container" style="display: flex; bottom: 30px; width: 90%; max-width: 450px;">
+            <div class="floating-cart-btn" style="background-color: #dc3545; color: white; justify-content: center; cursor: not-allowed; width: 100%; box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);">
+                ⚠️ RESTAURANT CLOSED TODAY
             </div>
         </div>
-
-        <a href="/checkout" class="floating-cart-btn" id="floating-link">
-            <div>
-                <span id="float-qty" style="font-weight:800;">0</span> ITEMS <br>
-                <span style="font-size:13px; font-weight:normal;">₹<span id="float-total">0</span></span>
-            </div>
-            <span>Next ➔</span>
-        </a>
-    </div>
+        <div id="floating-btn-container" style="display:none;"></div>
+    {% endif %}
 
     <div class="profile-modal" id="profileModal">
         <div class="profile-card">
@@ -491,15 +511,18 @@
             const floatingContainer = document.getElementById('floating-btn-container');
             const mobileFilter = document.getElementById('mobile-filter-container');
 
-            if (totalItems > 0) {
+            // Only try to update the cart visuals if the restaurant is actually open
+            if (totalItems > 0 && floatingContainer) {
                 floatingContainer.style.display = 'flex';
                 document.getElementById('float-qty').innerText = totalItems;
                 document.getElementById('float-total').innerText = finalTotal;
-                mobileFilter.style.bottom = '120px';
+                if(mobileFilter) mobileFilter.style.bottom = '120px';
             } else {
-                floatingContainer.style.display = 'none';
-                mobileFilter.style.bottom = '30px';
-                document.getElementById("payment-popup").style.display = "none";
+                if(floatingContainer) floatingContainer.style.display = 'none';
+                if(mobileFilter) mobileFilter.style.bottom = '30px';
+                
+                const paymentPopup = document.getElementById("payment-popup");
+                if(paymentPopup) paymentPopup.style.display = "none";
             }
 
             sessionStorage.setItem('vna_cart', JSON.stringify(cart));

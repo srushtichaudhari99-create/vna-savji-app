@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, redirect
 import urllib.parse
 import os
 from werkzeug.utils import secure_filename
@@ -6,14 +6,18 @@ import json
 
 app = Flask(__name__)
 
+# -----------------------------------------------------
+# 🚨 MASTER RESTAURANT SWITCH 🚨
+RESTAURANT_OPEN = True  
+# -----------------------------------------------------
+
 # Ensure there is a folder to save payment screenshots
 os.makedirs('static/uploads', exist_ok=True)
 
 @app.route('/')
 def home():
-    return render_template('login.html') # <-- Change "index" to "login"
+    return render_template('login.html')
 
-# THIS IS THE NEW LOGIN ROUTE
 @app.route('/login')
 def login():
     return render_template('login.html')
@@ -161,15 +165,20 @@ def menu():
         ]
     }
     
-    return render_template('menu.html', menu_data=menu_categories)
+    return render_template('menu.html', menu_data=menu_categories, is_open=RESTAURANT_OPEN)
+
+# 🚨 NEW: This route flips the switch when you click the button 🚨
+@app.route('/toggle')
+def toggle():
+    global RESTAURANT_OPEN
+    RESTAURANT_OPEN = not RESTAURANT_OPEN
+    return redirect('/menu')
 
 @app.route('/checkout')
 def checkout():
     amount = request.args.get('amount', '0')
     
-    # ⚠️ IMPORTANT: MAKE SURE TO PUT YOUR ACTUAL UPI ID HERE! ⚠️
     upi_id = "your_actual_upi_id@bank" 
-    
     business_name = "V.N.A Savji"
     
     upi_url = f"upi://pay?pa={upi_id}&pn={urllib.parse.quote(business_name)}&am={amount}&cu=INR"
@@ -179,26 +188,22 @@ def checkout():
 
 @app.route('/success', methods=['POST'])
 def success():
-    # 1. Get the customer details from the form
     name = request.form.get('customer_name', 'Unknown')
     phone = request.form.get('customer_phone', 'Unknown')
     address = request.form.get('customer_address', 'Unknown')
     txn_id = request.form.get('transaction_id', 'Unknown')
     cart_json = request.form.get('cart_data', '{}')
     
-    # 2. Save the screenshot to your server
     screenshot = request.files.get('payment_screenshot')
     if screenshot:
         filename = secure_filename(screenshot.filename)
         screenshot.save(os.path.join('static/uploads', filename))
     
-    # 3. Parse the cart data back into a dictionary
     cart = json.loads(cart_json)
     order_text = ""
     for item, details in cart.items():
         order_text += f"▪️ {details['qty']}x {item}\n"
 
-    # 4. Format the final WhatsApp Message
     whatsapp_msg = (
         f"🔔 *NEW ORDER - V.N.A SAVJI* 🔔\n\n"
         f"👤 *Name:* {name}\n"
